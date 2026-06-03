@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.local
+
+# Build outputs
+dist/
+build/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Backend / Python cache (if any)
+__pycache__/
+*.pyc
+
+# Frontend build (React/Vite/Next)
+frontend/.next/
+frontend/out/
+frontend/dist/
+
+# IDE files
+.vscode/
+.idea/
