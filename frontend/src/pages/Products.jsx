@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import API, { getErrorMessage } from '../services/api';
 import { 
   ShoppingBag, 
@@ -10,12 +11,21 @@ import {
 } from 'lucide-react';
 
 const Products = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
 
+  const queryCategories = searchParams.get('categories') 
+    ? searchParams.get('categories').split(',').map(c => c.trim()) 
+    : [];
+
   const categories = ['All', 'Wallpaper', 'Study Table', 'Chair', 'Bookshelf', 'Lighting'];
+
+  const displayedProducts = activeCategory === 'All' && queryCategories.length > 0
+    ? products.filter(p => queryCategories.includes(p.category))
+    : products;
 
   useEffect(() => {
     fetchProducts();
@@ -61,6 +71,21 @@ const Products = () => {
         </p>
       </div>
 
+      {queryCategories.length > 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl bg-brand-500/5 p-4 border border-brand-500/20 text-sm text-brand-300">
+          <div className="flex items-center gap-2">
+            <Sparkles size={16} className="text-brand-400" />
+            <span>Showing items recommended for your design ({queryCategories.join(', ')}).</span>
+          </div>
+          <button 
+            onClick={() => setSearchParams({})}
+            className="text-xs font-bold text-white hover:text-brand-300 underline self-start sm:self-auto"
+          >
+            Show All Catalog Products
+          </button>
+        </div>
+      )}
+
       {error && (
         <div className="flex items-center gap-3 rounded-2xl bg-red-500/10 p-4 border border-red-500/20 text-sm text-red-400">
           <AlertCircle size={18} className="shrink-0" />
@@ -91,7 +116,7 @@ const Products = () => {
         <div className="flex h-[40vh] items-center justify-center">
           <div className="h-10 w-10 animate-spin rounded-full border-t-2 border-b-2 border-brand-500"></div>
         </div>
-      ) : products.length === 0 ? (
+      ) : displayedProducts.length === 0 ? (
         /* Empty Catalog State */
         <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-dark-800 bg-dark-900/50 px-6 py-16 text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-400 border border-brand-500/20 mb-4">
@@ -105,7 +130,7 @@ const Products = () => {
       ) : (
         /* Products Grid */
         <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {products.map((product) => (
+          {displayedProducts.map((product) => (
             <div
               key={product._id}
               className="group flex flex-col overflow-hidden rounded-2xl border border-dark-800 bg-dark-900 transition-all duration-300 hover:-translate-y-1 hover:border-brand-500/30 hover:shadow-xl hover:shadow-brand-500/5"

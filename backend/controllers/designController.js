@@ -1,5 +1,7 @@
 import Design from '../models/designModel.js';
 import aiService from '../services/aiService.js';
+import productExtractionService from '../services/productExtractionService.js';
+import productRecommendationService from '../services/productRecommendationService.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -10,7 +12,7 @@ import path from 'path';
  */
 export const createDesign = async (req, res) => {
   try {
-    const { prompt, style, budget } = req.body;
+    const { prompt, style, budget, projectName } = req.body;
 
     if (!prompt || !style || !budget) {
       return res.status(400).json({ message: 'Prompt, style, and budget are required.' });
@@ -37,6 +39,12 @@ export const createDesign = async (req, res) => {
       budget
     );
 
+    // Extract furniture/decor elements from prompt
+    const extracted = await productExtractionService.extractFurniture(prompt);
+
+    // Get recommendations from matched products
+    const recommendations = await productRecommendationService.getRecommendations(extracted, budget);
+
     // Save to MongoDB
     const design = await Design.create({
       userId: req.user._id,
@@ -44,8 +52,11 @@ export const createDesign = async (req, res) => {
       prompt,
       style,
       budget,
+      projectName: projectName || 'My Studio',
       generatedImage: aiResult.generatedImage,
-      addedItems: aiResult.addedItems,
+      addedItems: aiResult.addedItems && aiResult.addedItems.length > 0 ? aiResult.addedItems : extracted,
+      extractedItems: extracted,
+      recommendedProducts: recommendations,
       isSaved: false
     });
 

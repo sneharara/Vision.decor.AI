@@ -27,4 +27,10 @@ export const getErrorMessage = (error) => {
   return error.message || 'Something went wrong';
 };
 
+// Helper to extract base URL of backend (removing trailing /api)
+export const getBackendUrl = () => {
+  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+  return apiUrl.replace(/\/api$/, '');
+};
+
 export default API;

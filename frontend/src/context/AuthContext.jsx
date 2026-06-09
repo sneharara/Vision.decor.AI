@@ -70,6 +70,20 @@ export const AuthProvider = ({ children }) => {
     setError(null);
   };
 
+  const updateStyleProfile = async (style) => {
+    setError(null);
+    try {
+      const { data } = await API.put('/auth/style-profile', { style });
+      localStorage.setItem('user', JSON.stringify(data));
+      setUser(data);
+      return data;
+    } catch (err) {
+      const errMsg = getErrorMessage(err);
+      setError(errMsg);
+      throw new Error(errMsg);
+    }
+  };
+
   const value = {
     user,
     loading,
@@ -77,6 +91,7 @@ export const AuthProvider = ({ children }) => {
     login,
     signup,
     logout,
+    updateStyleProfile,
     setError,
   };
 

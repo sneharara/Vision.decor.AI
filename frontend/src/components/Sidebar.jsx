@@ -8,7 +8,8 @@ import {
   LogOut, 
   Home, 
   User as UserIcon,
-  Layers
+  Layers,
+  ShieldCheck
 } from 'lucide-react';
 
 const Sidebar = ({ isOpen, toggleSidebar }) => {
@@ -37,6 +38,14 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
       icon: ShoppingBag
     }
   ];
+
+  if (user?.role === 'admin') {
+    navItems.push({
+      name: 'Admin Panel',
+      path: '/admin',
+      icon: ShieldCheck
+    });
+  }
 
   return (
     <>

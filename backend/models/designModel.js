@@ -29,10 +29,30 @@ const designSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    projectName: {
+      type: String,
+      default: 'My Studio',
+    },
     addedItems: {
       type: [String],
       default: [],
     },
+    extractedItems: {
+      type: [String],
+      default: [],
+    },
+    recommendedProducts: [
+      {
+        name: { type: String, required: true },
+        category: { type: String, required: true },
+        image: { type: String, required: true },
+        platform: { type: String, required: true },
+        price: { type: String, required: true },
+        url: { type: String, required: true },
+        confidence: { type: Number, default: 1.0 },
+        matchedFrom: { type: String }
+      }
+    ],
     isSaved: {
       type: Boolean,
       default: false,

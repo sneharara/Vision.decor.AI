@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API, { getErrorMessage } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { 
   Upload, 
   Sparkles, 
@@ -12,12 +13,14 @@ import {
 } from 'lucide-react';
 
 const DesignGenerator = () => {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [prompt, setPrompt] = useState('');
-  const [style, setStyle] = useState('Modern');
+  const [style, setStyle] = useState(user?.styleProfile || 'Modern');
   const [budget, setBudget] = useState('₹25,000');
+  const [projectName, setProjectName] = useState('My Studio');
   
   const [isDragOver, setIsDragOver] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -30,11 +33,49 @@ const DesignGenerator = () => {
   const budgetsList = ['₹10,000', '₹25,000', '₹50,000', '₹100,000+'];
 
   // Prompt templates
-  const templates = [
-    "Transform this room into a modern study area with wooden wallpaper, floating shelves, ergonomic chair, study desk and warm lighting.",
-    "Convert this space into a minimalist Scandi bedroom with bright walls, oak bedframe, green planters and cozy ambient lighting.",
-    "Make this room look like a luxury office with a marble accent wall, high-back leather executive chair, heavy wooden desk, and a pendant lamp."
+  const promptTemplates = [
+    {
+      title: 'Scandinavian Study',
+      icon: '🌿',
+      prompt: 'Scandinavian study room with light birch wood slats, white writing table, comfortable grey fabric chair, ladder shelf, and green indoor plants',
+      style: 'Scandinavian'
+    },
+    {
+      title: 'Cozy Boho Bedroom',
+      icon: '🛋️',
+      prompt: 'warm boho bedroom with cream-colored macrame wall hangings, rattan furniture, cozy textured linen bedding, and soft warm fairy lights',
+      style: 'Traditional'
+    },
+    {
+      title: 'Industrial Gaming Desk',
+      icon: '🖥️',
+      prompt: 'industrial gaming room with dark brick wallpaper, floating shelves with collectibles, a wide wooden gaming desk, rgb led strip lighting, and a black ergonomic gaming chair',
+      style: 'Modern'
+    },
+    {
+      title: 'Luxury Lounge',
+      icon: '💎',
+      prompt: 'modern luxury lounge with marble accent panels, brushed gold metal shelves, deep velvet sofa, and warm ambient LED strip lights',
+      style: 'Luxury'
+    },
+    {
+      title: 'Japandi Minimalist',
+      icon: '🍃',
+      prompt: 'Japandi minimalist room with pure white walls, a low-profile natural oak table, simple fabric stool, and soft diffused natural daylight',
+      style: 'Minimalist'
+    },
+    {
+      title: 'Vintage Walnut Library',
+      icon: '🪵',
+      prompt: 'classic vintage library with dark walnut bookshelves, a heavy antique writing desk, tufted leather executive chair, and brass table lamp',
+      style: 'Traditional'
+    }
   ];
+
+  const handleApplyTemplate = (tpl) => {
+    setPrompt(tpl.prompt);
+    setStyle(tpl.style);
+  };
 
   // Drag and drop event handlers
   const handleDragOver = (e) => {
@@ -111,6 +152,7 @@ const DesignGenerator = () => {
       formData.append('prompt', prompt);
       formData.append('style', style);
       formData.append('budget', budget);
+      formData.append('projectName', projectName || 'My Studio');
 
       const { data } = await API.post('/designs/create', formData, {
         headers: {
@@ -236,19 +278,27 @@ const DesignGenerator = () => {
 
             {/* Quick Templates */}
             <div>
-              <p className="text-xs font-semibold text-dark-400 mb-2 flex items-center gap-1">
-                <InfoIcon size={12} />
-                Suggested templates:
+              <p className="text-xs font-semibold text-dark-400 mb-2.5 flex items-center gap-1.5 uppercase tracking-wider">
+                <InfoIcon size={12} className="text-brand-400" />
+                Prompt & Style Presets:
               </p>
-              <div className="space-y-2">
-                {templates.map((tpl, i) => (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {promptTemplates.map((tpl, i) => (
                   <button
                     key={i}
-                    onClick={() => setPrompt(tpl)}
+                    onClick={() => handleApplyTemplate(tpl)}
                     disabled={generating}
-                    className="w-full text-left p-3 rounded-xl border border-dark-800/80 bg-dark-900/30 text-xs text-dark-300 hover:border-brand-500/30 hover:bg-dark-900 transition-all truncate hover:text-white"
+                    className="flex flex-col text-left p-3.5 rounded-xl border border-dark-850 bg-dark-900/40 hover:border-brand-500/30 hover:bg-dark-900 transition-all group"
                   >
-                    "{tpl}"
+                    <div className="flex items-center gap-2">
+                      <span className="text-base">{tpl.icon}</span>
+                      <span className="text-xs font-bold text-white group-hover:text-brand-300 transition-colors">
+                        {tpl.title}
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-dark-400 line-clamp-1 mt-1 font-serif italic">
+                      "{tpl.prompt}"
+                    </p>
                   </button>
                 ))}
               </div>
@@ -263,6 +313,21 @@ const DesignGenerator = () => {
           </div>
 
           <div className="flex-1 space-y-6">
+            {/* Project Folder Name */}
+            <div>
+              <label className="block text-xs font-semibold text-dark-400 uppercase tracking-wider mb-2.5">
+                Project Folder Name
+              </label>
+              <input
+                type="text"
+                value={projectName}
+                onChange={(e) => setProjectName(e.target.value)}
+                disabled={generating}
+                placeholder="e.g. Office Remodel, Living Room"
+                className="w-full rounded-xl border border-dark-805 bg-dark-950/50 py-3 px-4 text-xs font-semibold text-white placeholder-dark-600 outline-none transition-all focus:border-brand-500 focus:bg-dark-900"
+              />
+            </div>
+
             {/* Style Selector */}
             <div>
               <label className="block text-xs font-semibold text-dark-400 uppercase tracking-wider mb-2.5">

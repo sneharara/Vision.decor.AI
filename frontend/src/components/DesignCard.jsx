@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, Trash2, Calendar, DollarSign, Sparkles } from 'lucide-react';
+import { getBackendUrl } from '../services/api';
 
 const DesignCard = ({ design, onDelete }) => {
   const formatDate = (dateString) => {
@@ -13,7 +14,7 @@ const DesignCard = ({ design, onDelete }) => {
       {/* Design Image Container */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-dark-950">
         <img
-          src={design.generatedImage}
+          src={design.generatedImage.startsWith('/uploads/') ? `${getBackendUrl()}${design.generatedImage}` : design.generatedImage}
           alt={design.prompt}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
@@ -36,10 +37,15 @@ const DesignCard = ({ design, onDelete }) => {
           {design.prompt || 'Untitled Design'}
         </h3>
         
-        {/* Date Row */}
-        <div className="mt-3 flex items-center gap-1.5 text-xs text-dark-400">
-          <Calendar size={13} />
-          <span>{formatDate(design.createdAt)}</span>
+        {/* Date and Project Folder Row */}
+        <div className="mt-3 flex items-center justify-between gap-1.5 text-xs text-dark-400">
+          <div className="flex items-center gap-1.5">
+            <Calendar size={13} />
+            <span>{formatDate(design.createdAt)}</span>
+          </div>
+          <span className="inline-flex items-center gap-1 rounded-md bg-dark-850 px-2 py-0.5 text-[10px] font-semibold text-brand-300 border border-dark-750 max-w-[120px] truncate">
+            {design.projectName || 'My Studio'}
+          </span>
         </div>
 
         {/* Buttons Row */}

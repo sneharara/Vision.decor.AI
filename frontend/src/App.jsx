@@ -11,6 +11,9 @@ import Dashboard from './pages/Dashboard';
 import DesignGenerator from './pages/DesignGenerator';
 import DesignResults from './pages/DesignResults';
 import Products from './pages/Products';
+import StyleQuiz from './pages/StyleQuiz';
+import AdminDashboard from './pages/AdminDashboard';
+import AdminRoute from './components/AdminRoute';
 
 function App() {
   return (
@@ -28,6 +31,12 @@ function App() {
               <Route path="/generate" element={<DesignGenerator />} />
               <Route path="/design/:id" element={<DesignResults />} />
               <Route path="/products" element={<Products />} />
+              <Route path="/quiz" element={<StyleQuiz />} />
+              
+              {/* Admin Panel routes */}
+              <Route element={<AdminRoute />}>
+                <Route path="/admin" element={<AdminDashboard />} />
+              </Route>
               
               {/* Root redirect */}
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
